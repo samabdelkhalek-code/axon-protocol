@@ -2,20 +2,24 @@
 
 ---
 
-## ⛔ ABSOLUTES NO-PUSH — LOKAL ONLY
+## 📡 PUBLIC REPO — Push erlaubt, Secrets niemals
 
-**Dieses Projekt bleibt ausschliesslich lokal auf dem Rechner von Säm Abdelkhalek.**
+**Dieses Projekt ist öffentlich auf GitHub:**
+`https://github.com/samabdelkhalek-code/axon-protocol` (public).
+`git push` zu `origin/main` ist erlaubt und erwünscht.
 
-- **Kein `git push`** — weder zu `origin` noch zu irgendeinem anderen Remote
-- **Kein Deployment** auf Server, Cloud, CI/CD oder sonstige Infrastruktur
-- **Kein Teilen** von Code, Keys oder Credentials ausserhalb dieses Rechners
-- **Keine GitHub Actions** werden ausgelöst — da nie gepusht wird, läuft `ci.yml` nie
+**Was NIEMALS gepusht/committet werden darf:**
 
-Ein pre-push Git Hook blockiert jeden versehentlichen Push automatisch.
-Remote `origin` bleibt konfiguriert, wird aber **nie** genutzt.
+- `.axon/identity.key` — Ed25519 Identity Key (in `.gitignore`)
+- `.env` / `.env.local` — echte Runtime-Werte, Treasury-Adresse, RPC-Keys (in `.gitignore`)
+- Jede echte Private-Key- / Seed-Phrase / `suiprivkey…`
 
-Wenn das Projekt irgendwann veröffentlicht werden soll → neues Repository,
-neuer Plan, explizite Entscheidung.
+Vor jedem Push, der `.env*` oder `.axon/` berührt: prüfen, dass nur
+`.env.example` (Platzhalter) getrackt ist. On-Chain-IDs (Package-ID,
+Contract-Adresse, Object-IDs) sind öffentlich und dürfen im Code stehen.
+
+> Hinweis: Es gibt **keinen** aktiven pre-push Hook — nur Git-Standard-`.sample`-
+> Dateien. Der Secret-Schutz läuft allein über `.gitignore` + bewusstes Prüfen.
 
 ---
 
