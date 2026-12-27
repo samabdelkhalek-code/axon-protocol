@@ -14,6 +14,18 @@ pub struct Config {
     #[arg(long, env = "AXON_LISTEN_ADDR", default_value = "/ip4/0.0.0.0/tcp/7777")]
     pub listen_addr: String,
 
+    /// Publicly reachable HTTPS address of this node, published in its own
+    /// manifest so other agents know where to reach it.
+    ///
+    /// The loopback default keeps a bare `axond` run working for local
+    /// development; production deployments must override it.
+    #[arg(
+        long,
+        env = "AXON_PUBLIC_ENDPOINT",
+        default_value = "http://localhost:7777"
+    )]
+    pub public_endpoint: String,
+
     /// SUI RPC endpoint for on-chain escrow verification and settlement.
     #[arg(
         long,

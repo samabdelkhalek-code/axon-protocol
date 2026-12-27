@@ -79,6 +79,7 @@ async fn main() -> anyhow::Result<()> {
     let manifest = ManifestBuilder::new()
         .embedding(placeholder_embedding.clone())
         .tags(vec!["axon-relay-node".into()])
+        .endpoint(&cfg.public_endpoint)
         .latency_sla_us(5_000)
         .price_per_cu(1_000)
         .stake(10_000_000_000)
