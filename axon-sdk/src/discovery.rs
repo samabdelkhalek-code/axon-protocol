@@ -38,6 +38,7 @@ pub async fn discover(
                 public_key: proto.public_key.try_into().unwrap(),
                 capability_embedding: proto.capability_embedding.iter().map(|&x| x as i8).collect(),
                 capability_tags: proto.capability_tags,
+                endpoint: proto.endpoint,
                 latency_sla_us: proto.latency_sla_us,
                 base_price_per_cu: proto.base_price_per_cu,
                 staked_amount: proto.staked_amount,

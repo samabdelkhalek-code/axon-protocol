@@ -25,6 +25,15 @@ pub enum AxonError {
     #[error("Capability tag exceeds maximum length: {len} bytes (max {max})")]
     CapabilityTagTooLong { len: usize, max: usize },
 
+    #[error("Manifest has no task endpoint — callers would have nowhere to send work")]
+    MissingEndpoint,
+
+    #[error("Endpoint exceeds maximum length: {len} bytes (max {max})")]
+    EndpointTooLong { len: usize, max: usize },
+
+    #[error("Endpoint must use https:// (http:// only for localhost): {endpoint}")]
+    InsecureEndpoint { endpoint: String },
+
     // ── Handshake errors ──────────────────────────────────────────────────────
     #[error("Request rejected: {0:?}")]
     Rejected(RejectionReason),

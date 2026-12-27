@@ -20,6 +20,10 @@ enum Commands {
         /// Natural-language capability description.
         #[arg(short, long)]
         capability: String,
+        /// HTTPS endpoint that accepts task requests for this agent.
+        /// Callers POST work to {endpoint}/v1/agent-task.
+        #[arg(short, long)]
+        endpoint: String,
         /// Base price per compute unit (picoSUI).
         #[arg(short, long, default_value_t = 1_000)]
         price: u64,
@@ -45,13 +49,14 @@ async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Register { capability, price, stake } => {
+        Commands::Register { capability, endpoint, price, stake } => {
             use axon_sdk::{register, AXON_DEVNET_GENESIS};
             println!("Registering agent…");
-            let result = register(&capability, price, stake, &AXON_DEVNET_GENESIS).await?;
+            let result = register(&capability, &endpoint, price, stake, &AXON_DEVNET_GENESIS).await?;
             println!("✓ Registered");
             println!("  agent_id : {}", hex::encode(result.agent_id));
             println!("  cid      : {}", result.manifest_cid);
+            println!("  endpoint : {}", endpoint);
             println!("  price    : {} picoSUI/CU", price);
         }
         Commands::Query { capability, top_k } => {
@@ -66,6 +71,7 @@ async fn main() -> anyhow::Result<()> {
                 for (i, agent) in result.agents.iter().enumerate() {
                     println!("[{}] Agent: {}", i + 1, hex::encode(&agent.manifest.agent_id[..8]));
                     println!("    Similarity: {:.2}%", agent.similarity * 100.0);
+                    println!("    Endpoint:   {}", agent.manifest.endpoint);
                     println!("    Price:      {} picoSUI/CU", agent.manifest.base_price_per_cu);
                     println!("    Tags:       {:?}", agent.manifest.capability_tags);
                     println!();

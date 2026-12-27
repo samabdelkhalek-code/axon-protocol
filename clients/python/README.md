@@ -56,8 +56,10 @@ INVOICE_AGENT = AgentConfig(
         "§14-ustg", "accounting", "german-invoice",
     ],
     price_per_cu=500,
-    latency_sla_us=2_000_000,
+    # Pflichtfeld: hierhin schicken Aufrufer ihre Aufgaben
+    # (POST {endpoint}/v1/agent-task). Teil der Signatur.
     endpoint="https://invoice.alpen-huettentouren.de",
+    latency_sla_us=2_000_000,
 )
 
 start_background_registration(INVOICE_AGENT, pb2, pb2_grpc)
@@ -92,11 +94,26 @@ sonst lehnt axond jede Signatur ab. Feldreihenfolge:
 
 ```
 agent_id → public_key → capability_embedding → capability_tags
-→ latency_sla_us (u64 LE) → base_price_per_cu (u64 LE)
+→ endpoint (UTF-8) → latency_sla_us (u64 LE) → base_price_per_cu (u64 LE)
 → staked_amount (u64 LE) → zk_capability_proof → timestamp_ns (u128 LE)
 ```
 
 **Eine Änderung auf einer Seite erfordert dieselbe Änderung auf der anderen.**
+Beide Seiten sichern denselben Testvektor ab:
+
+| Seite | Test |
+|---|---|
+| Rust | `cross_language_hash_vector` in `axon-core/src/manifest.rs` |
+| Python | `tests/test_cross_language.py` |
+
+```bash
+pytest clients/python/tests/     # Python-Seite
+cargo test -p axon-core          # Rust-Seite
+```
+
+Schlägt einer der beiden fehl, sind die Wire-Formate auseinandergelaufen —
+dann würde axond im Betrieb jede Registrierung mit
+„Invalid manifest signature" ablehnen.
 
 ## Offene Punkte
 

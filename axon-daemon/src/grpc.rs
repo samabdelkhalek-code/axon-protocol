@@ -83,6 +83,7 @@ impl DiscoveryService for DiscoveryImpl {
             public_key: proto.public_key.try_into().map_err(|_| Status::invalid_argument("Invalid public_key"))?,
             capability_embedding: proto.capability_embedding.iter().map(|&x| x as i8).collect(),
             capability_tags: proto.capability_tags,
+            endpoint: proto.endpoint,
             latency_sla_us: proto.latency_sla_us,
             base_price_per_cu: proto.base_price_per_cu,
             staked_amount: proto.staked_amount,
@@ -90,6 +91,16 @@ impl DiscoveryService for DiscoveryImpl {
             timestamp_ns: proto.timestamp_ns as u128,
             signature: proto.signature.try_into().map_err(|_| Status::invalid_argument("Invalid signature"))?,
         };
+
+        // Structural validation before anything is stored. The signature is
+        // checked inside dht.publish(), but that alone would still accept a
+        // manifest with a malformed embedding, oversized tags, or no endpoint.
+        if let Err(e) = manifest.validate_structure() {
+            return Ok(Response::new(PublishManifestResponse {
+                accepted: false,
+                reason: e.to_string(),
+            }));
+        }
 
         // Publish to DHT
         self.state.dht.publish(&manifest)
@@ -143,6 +154,7 @@ impl DiscoveryService for DiscoveryImpl {
                     public_key: r.manifest.public_key.to_vec(),
                     capability_embedding: r.manifest.capability_embedding.iter().map(|&x| x as u8).collect(),
                     capability_tags: r.manifest.capability_tags,
+                    endpoint: r.manifest.endpoint,
                     latency_sla_us: r.manifest.latency_sla_us,
                     base_price_per_cu: r.manifest.base_price_per_cu,
                     staked_amount: r.manifest.staked_amount,

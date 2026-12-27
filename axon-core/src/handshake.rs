@@ -334,6 +334,7 @@ mod tests {
         crate::manifest::ManifestBuilder::new()
             .embedding(make_embedding(emb_val))
             .tags(vec!["test".into()])
+            .endpoint("https://test-agent.example.com")
             .latency_sla_us(5_000)
             .price_per_cu(price)
             .stake(100_000_000)

@@ -25,6 +25,7 @@ fn make_manifest(key: &SigningKey, price: u64, emb_val: i8) -> axon_core::AgentM
     ManifestBuilder::new()
         .embedding(vec![emb_val; EMBEDDING_DIM])
         .tags(vec!["text-summarisation".into(), "rag-retrieval".into()])
+        .endpoint("https://agent.example.com")
         .latency_sla_us(10_000)
         .price_per_cu(price)
         .stake(200_000_000)

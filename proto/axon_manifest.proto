@@ -7,6 +7,10 @@ message AgentManifest {
   bytes  public_key            = 2;  // 32 bytes — Ed25519 verifying key
   bytes  capability_embedding  = 3;  // EMBEDDING_DIM bytes — int8 quantised
   repeated string capability_tags = 4;
+  // HTTPS endpoint accepting task requests. Covered by the signature —
+  // an unsigned endpoint could be swapped to redirect tasks and payment.
+  // Callers POST to {endpoint}/v1/agent-task.
+  string endpoint              = 11;
   uint64 latency_sla_us        = 5;
   uint64 base_price_per_cu     = 6;  // picoSUI
   uint64 staked_amount         = 7;  // picoSUI

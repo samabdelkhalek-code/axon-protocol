@@ -6,7 +6,7 @@ sein, sonst lehnt axond jede Signatur ab. Feldreihenfolge und Byte-Encoding
 sind in beiden Sprachen festgeschrieben:
 
     agent_id → public_key → capability_embedding → capability_tags
-    → latency_sla_us (u64 LE) → base_price_per_cu (u64 LE)
+    → endpoint (UTF-8) → latency_sla_us (u64 LE) → base_price_per_cu (u64 LE)
     → staked_amount (u64 LE) → zk_capability_proof
     → timestamp_ns (u128 LE, 16 Bytes)
 
@@ -86,6 +86,7 @@ def content_hash(
     pub_key: bytes,
     embedding: bytes,
     tags: list[str],
+    endpoint: str,
     latency_sla_us: int,
     price_per_cu: int,
     staked_amount: int,
@@ -99,6 +100,8 @@ def content_hash(
     h.update(embedding)
     for tag in tags:
         h.update(tag.encode())
+    # Signiert — siehe axon-core/src/manifest.rs, gleiche Position.
+    h.update(endpoint.encode())
     h.update(struct.pack("<Q", latency_sla_us))
     h.update(struct.pack("<Q", price_per_cu))
     h.update(struct.pack("<Q", staked_amount))
@@ -125,6 +128,7 @@ def build_manifest(config: AgentConfig, key: Ed25519PrivateKey, pb2):
             pub_key=pub_key,
             embedding=embedding,
             tags=config.capability_tags,
+            endpoint=config.endpoint,
             latency_sla_us=config.latency_sla_us,
             price_per_cu=config.price_per_cu,
             staked_amount=config.stake,
@@ -138,6 +142,7 @@ def build_manifest(config: AgentConfig, key: Ed25519PrivateKey, pb2):
         public_key=pub_key,
         capability_embedding=embedding,
         capability_tags=config.capability_tags,
+        endpoint=config.endpoint,
         latency_sla_us=config.latency_sla_us,
         base_price_per_cu=config.price_per_cu,
         staked_amount=config.stake,

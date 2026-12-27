@@ -23,6 +23,8 @@ pub struct RegisterResult {
 /// # Arguments
 /// - `capability_description`: Natural-language description of what this agent does.
 ///   Used to generate the capability embedding.
+/// - `endpoint`: HTTPS URL that accepts task requests. Callers POST work to
+///   `{endpoint}/v1/agent-task`. Required — without it, discovery is a dead end.
 /// - `price_per_cu`: Base price per compute unit in picoSUI.
 /// - `stake_amount`: Performance bond in picoSUI (min = 2 × expected max escrow).
 /// - `genesis_hash`: 32-byte genesis block hash for the target network.
@@ -36,6 +38,7 @@ pub struct RegisterResult {
 /// 5. Publishes the manifest to the DHT via axond
 pub async fn register(
     capability_description: &str,
+    endpoint:               &str,
     price_per_cu:           u64,
     stake_amount:           u64,
     genesis_hash:           &[u8; 32],
@@ -51,6 +54,7 @@ pub async fn register(
     let manifest = ManifestBuilder::new()
         .embedding(embedding)
         .tags(extract_tags(capability_description))
+        .endpoint(endpoint)
         .latency_sla_us(10_000)
         .price_per_cu(price_per_cu)
         .stake(stake_amount)
@@ -68,6 +72,7 @@ pub async fn register(
         public_key: manifest.public_key.to_vec(),
         capability_embedding: manifest.capability_embedding.iter().map(|&x| x as u8).collect(),
         capability_tags: manifest.capability_tags.clone(),
+        endpoint: manifest.endpoint.clone(),
         latency_sla_us: manifest.latency_sla_us,
         base_price_per_cu: manifest.base_price_per_cu,
         staked_amount: manifest.staked_amount,

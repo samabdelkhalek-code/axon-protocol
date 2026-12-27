@@ -11,8 +11,9 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# Muss mit EMBEDDING_DIM in axon-core/src/manifest.rs übereinstimmen.
+# Muss mit den gleichnamigen Konstanten in axon-core übereinstimmen.
 EMBEDDING_DIM = 768
+MAX_ENDPOINT_LENGTH = 256
 
 
 @dataclass(frozen=True)
@@ -37,15 +38,22 @@ class AgentConfig:
     price_per_cu: int
     """Preis in picoSUI pro Compute Unit."""
 
+    # ── Erreichbarkeit ────────────────────────────────────────────────────────
+    endpoint: str
+    """
+    HTTPS-Adresse, die Aufgaben entgegennimmt. Aufrufer schicken ihre
+    Anfrage an `{endpoint}/v1/agent-task`.
+
+    Pflichtfeld und Teil der Signatur: Ohne Adresse endet die Discovery in
+    einer Sackgasse, und eine ungesicherte Adresse liesse sich austauschen,
+    um Auftraege samt Bezahlung umzuleiten.
+    """
+
     stake: int = 10_000_000_000
     """Hinterlegter Stake in picoSUI (Performance-Bond)."""
 
     latency_sla_us: int = 2_000_000
     """Zugesagte maximale Antwortzeit in Mikrosekunden."""
-
-    # ── Erreichbarkeit ────────────────────────────────────────────────────────
-    endpoint: str = ""
-    """Öffentliche URL des Agents (nur für Logs/Anzeige)."""
 
     grpc_addr: str = field(
         default_factory=lambda: os.getenv(
@@ -70,3 +78,26 @@ class AgentConfig:
             raise ValueError("capability_tags darf nicht leer sein")
         if self.price_per_cu < 0:
             raise ValueError("price_per_cu darf nicht negativ sein")
+        self._validate_endpoint()
+
+    def _validate_endpoint(self) -> None:
+        """Spiegelt endpoint_is_acceptable() in axon-core/src/manifest.rs."""
+        if not self.endpoint:
+            raise ValueError(
+                "endpoint fehlt — ohne Adresse kann niemand diesen Agent aufrufen"
+            )
+        if len(self.endpoint.encode()) > MAX_ENDPOINT_LENGTH:
+            raise ValueError(
+                f"endpoint ist zu lang: {len(self.endpoint.encode())} Bytes "
+                f"(max {MAX_ENDPOINT_LENGTH})"
+            )
+        if self.endpoint.startswith("https://"):
+            if len(self.endpoint) > len("https://"):
+                return
+        elif self.endpoint.startswith("http://"):
+            host = self.endpoint[len("http://"):]
+            if host.startswith(("localhost", "127.0.0.1", "[::1]")):
+                return
+        raise ValueError(
+            f"endpoint muss https:// nutzen (http:// nur auf localhost): {self.endpoint}"
+        )
