@@ -24,6 +24,22 @@ services:
       timeout: 5s
       retries: 3
 
+  # Öffentliches Agent-Verzeichnis — liest die Registry über gRPC aus.
+  # Lauscht nur lokal; nach aussen geht es über den nginx-Reverse-Proxy.
+  gateway:
+    build:
+      context: ..
+      dockerfile: gateway/Dockerfile
+    image: axon-gateway:latest
+    container_name: axon-gateway
+    restart: unless-stopped
+    depends_on:
+      - axond
+    ports:
+      - "127.0.0.1:8100:8100"
+    environment:
+      AXON_GRPC_ADDR: axond:50051
+
 volumes:
   axon-data:
     driver: local
