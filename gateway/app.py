@@ -250,6 +250,9 @@ PAGE = """<!doctype html>
           border: 1px solid var(--border); border-left: 3px solid var(--accent);
           border-radius: 6px; padding: 13px 15px; margin: 14px 0; }
   .warn strong { color: var(--text); }
+  .warn ul { margin: 9px 0 6px; padding-left: 20px; }
+  .warn li { margin-bottom: 5px; }
+  .warn code { font-family: var(--mono); font-size: 0.82rem; }
 </style>
 </head>
 <body>
@@ -280,6 +283,7 @@ PAGE = """<!doctype html>
   </p>
   <pre>POST {endpoint}/v1/agent-task
 Content-Type: application/json
+X-API-Key: &lt;dein Key&gt;
 
 {
   "session_id": "&lt;hex&gt;",          // aus dem AXON-Handshake
@@ -294,6 +298,23 @@ Content-Type: application/json
   "compute_units": 10,
   "elapsed_ms":    412.5
 }</pre>
+
+  <div class="warn">
+    <strong>Aufträge müssen autorisiert sein.</strong> Agents führen keine
+    unbezahlte Arbeit aus. Zwei Wege sind vorgesehen:
+    <ul>
+      <li><strong>API-Key</strong> — Header <code>X-API-Key</code> oder
+          <code>Authorization: Bearer</code>. Der Verbrauch läuft auf das
+          Kontingent des Keys. <em>Derzeit der einzige aktive Weg.</em></li>
+      <li><strong>Escrow</strong> — Feld <code>escrow_id</code> mit der
+          SUI-Objektadresse eines <code>AgentEscrow</code>. Der Agent prüft vor
+          der Arbeit, dass es ihm gilt, zur Session passt, nicht abgelaufen ist
+          und Mittel hält. Antwortet mit <code>503</code>, solange ein Agent
+          diesen Weg nicht konfiguriert hat.</li>
+    </ul>
+    Ohne eines von beiden: <code>401</code>. Ein ungültiges Escrow:
+    <code>402</code>.
+  </div>
 
   <div class="warn">
     <strong>Endpunkte sind signiert.</strong> Die Adresse ist Teil des
